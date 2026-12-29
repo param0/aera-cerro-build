@@ -1,66 +1,25 @@
-/* Mock backend for GitHub Pages try-out (docs/try/): runs the exact real installer UI with a simulated nubia Z60 Ultra. */
+/* The try-out: the same interface with an invented phone. Nothing is downloaded or flashed. */
+"use strict";
 (() => {
-  const realFetch = window.fetch.bind(window);
-  let cfg = null;
-  let state = { stage: "idle", step: "", step_en: "", pct: 0, log: [], error: "" };
-  let timer = 0;
-
-  function fakeRun(body) {
-    clearInterval(timer);
-    const lines = [
-      "[demo] Simulated nubia Z60 Ultra (cerro, slot A, bootloader unlocked)",
-      "[demo] Checking latest GitHub release & SHA-256 sums...",
-      "[demo] Downloading release parts (cached / verified)...",
-      "[demo] Checksum OK!",
-      "[demo] Preparing phone & applying action: " + body.mode,
-      "[demo] Writing partitions / flashing package...",
-      "[demo] Done! In the real installer this runs on your connected phone."
-    ];
-    const steps = [
-      [15, "Проверяю последний релиз на GitHub…", "Checking latest GitHub release…"],
-      [35, "Скачиваю и сверяю контрольные суммы…", "Downloading and verifying checksums…"],
-      [60, "Готовлю телефон к установке…", "Preparing phone for installation…"],
-      [85, "Выполняю установку (пробный режим)…", "Running installation (try-out mode)…"],
-      [100, "Готово! В настоящем установщике телефон перезагрузится в систему.", "Done! In the real installer the phone restarts into the system."]
-    ];
-    let i = 0;
-    state = { stage: "work", step: steps[0][1], step_en: steps[0][2], pct: 8, log: [lines[0]], error: "" };
-    timer = setInterval(() => {
-      i++;
-      if (i < steps.length) {
-        state.pct = steps[i][0];
-        state.step = steps[i][1];
-        state.step_en = steps[i][2];
-        state.log.push(lines[Math.min(i, lines.length - 1)]);
-      }
-      if (i >= steps.length - 1) {
-        clearInterval(timer);
-        state.stage = "done";
-        state.log.push(lines[lines.length - 1]);
-      }
-    }, 650);
+  let CFG, REL, st = { stage: "idle", pct: 0, log: [], step: "", step_en: "", error: "" }, timer = 0, plugged = false; setTimeout(() => { plugged = true; }, 1500);
+  const gb = n => (n / 1e9).toFixed(2), wantPart = a => new RegExp(CFG.part_re || "$^", "i").test(a.name), wantFile = a => new RegExp(CFG.file_re, "i").test(a.name);
+  function plan(o) {
+    const s = [], add = (sec, to, ru, en, lines = []) => s.push({ sec, to, ru, en, lines }), rel = REL.assets.filter(a => wantPart(a) || CFG.kind === "recovery" && wantFile(a)), files = o.files.length ? o.files : rel, dev = CFG.device, base = files[0]?.name.replace(/\.part[-_]?\d+$/i, "") || "";
+    if (!o.files.length && !o.local_path && o.mode !== "4" && o.mode !== "6" && o.mode !== "sync") files.forEach((f, i) => add(2.6, 8 + (i + 1) * 34 / files.length, n => `Скачиваю ${f.name}: ${gb(f.size * n)} из ${gb(f.size)} ГБ`, n => `Downloading ${f.name}: ${gb(f.size * n)} of ${gb(f.size)} GB`, [`GET ${f.name}`]));
+    if (files.length > 1) add(1.2, 48, "Склеиваю части в один архив", "Joining the parts into one archive", [`cat part-* > ${base}`]);
+    add(1.2, 54, "Проверяю SHA-256", "Checking SHA-256", files.map(f => `SHA-256 OK: ${f.name}`)); if (o.mode === "download_only") return add(.4, 100, "Файлы скачаны и проверены", "Files downloaded and verified"), s;
+    if (CFG.kind === "rom") { if (o.mode === "recovery_and_rom") add(1.6, 60, "Записываю recovery_a и recovery_b", "Writing recovery_a and recovery_b", ["fastboot flash recovery_a recovery.img", "OKAY [  2.114s]", "fastboot flash recovery_b recovery.img", "OKAY [  2.098s]"]); add(1.2, 63, "Перевожу телефон в ADB Sideload", "Switching the phone to ADB Sideload", ["adb reboot sideload-auto-reboot"]); add(6, 99, n => `Прошиваю через ADB Sideload: ${Math.round(n * 100)}%`, n => `Flashing over ADB Sideload: ${Math.round(n * 100)}%`, [`adb sideload ${base}`, "Verifying update package…", "Installing update to slot B…"]); add(.4, 100, o.mode === "clean" ? "Прошито. Теперь Format data в Recovery и перезагрузка." : "Прошито. Телефон можно перезагружать.", o.mode === "clean" ? "Flashed. Now Format data in Recovery, then reboot." : "Flashed. The phone can be rebooted."); }
+    else if (CFG.kind === "recovery") { add(1.2, 62, "Перевожу телефон в Fastboot", "Rebooting to Fastboot", ["adb reboot bootloader", `product: ${dev}`, "unlocked: yes"]); add(2.6, 96, o.mode === "boot" ? "Загружаю образ в память телефона" : "Записываю recovery_a и recovery_b", o.mode === "boot" ? "Booting the image from memory" : "Writing recovery_a and recovery_b", o.mode === "boot" ? ["fastboot boot recovery.img"] : ["fastboot flash recovery_a", "OKAY", "fastboot flash recovery_b", "OKAY"]); add(.4, 100, "Готово, телефон запускает Recovery", "Done, the phone is starting Recovery"); }
+    else { const arch = !["4", "6", "sync"].includes(o.mode); if (o.mode === "1") add(2.4, 62, "Сохраняю копию Android на компьютер", "Backing up Android to the computer", ["tar /data → android-data.tar"]); if (arch) { if (o.mode !== "5") add(1.6, 68, "Размечаю память", "Partitioning the storage", ["sgdisk: userdata, arch, esp"]); add(3.6, 88, "Разворачиваю Arch Linux ARM", "Unpacking Arch Linux ARM", ["mkfs.ext4 /dev/block/by-name/arch", "zstd -d | tar -x"]); } add(1.6, 98, o.mode === "6" ? "Возвращаю данные Android" : "Записываю UEFI и меню загрузки", o.mode === "6" ? "Restoring Android data" : "Writing UEFI and the boot menu", ["boot → boot-uefi-cerro.img"]); add(.4, 100, "Готово, телефон можно перезагружать", "Done, the phone can be rebooted"); }
+    return s;
   }
-
-  window.fetch = async (url, init) => {
-    const u = String(url);
-    if (!u.startsWith("/api/")) return realFetch(url, init);
-    const p = u.slice(5);
-    const ok = d => new Response(JSON.stringify(d), { status: 200, headers: { "Content-Type": "application/json" } });
-    if (p === "config") {
-      if (!cfg) cfg = await (await realFetch("config.json")).json();
-      return ok(cfg);
+  window.BACK = {
+    kind: "demo", async config() { return CFG ||= await (await fetch("config.json")).json(); },
+    async release() { await this.config(); return REL ||= { tag: CFG.version, name: `${CFG.title_en} · ${CFG.version}`, assets: CFG.demo_assets || [] }; },
+    async phone() { return plugged ? { connected: true, mode: CFG.demo_mode, device: CFG.device, slot: "a", unlocked: true, ok_device: true } : { connected: false }; }, async state() { return { ...st }; }, async reset() { clearInterval(timer); st = { stage: "idle", pct: 0, log: [], step: "", step_en: "" }; },
+    async start(o) {
+      await this.release(); const p = plan(o); let i = 0, t = 0, from = 0, said = 0; const log = m => st.log.push(`[${new Date().toTimeString().slice(0, 8)}] ${m}`); st = { stage: "work", pct: 0, log: [], step: "", step_en: "", error: "" }; log("Try-out: the phone is invented, nothing is written"); clearInterval(timer);
+      timer = setInterval(() => { const s = p[i]; t += .1; const n = Math.min(1, t / s.sec), f = x => typeof x === "function" ? x(n) : x; st.step = f(s.ru); st.step_en = f(s.en); st.pct = Math.round(from + (s.to - from) * n); while (said < s.lines.length && n >= (said + .2) / s.lines.length) log(s.lines[said++]); if (n === 1) { from = s.to; t = 0; said = 0; if (++i === p.length) { clearInterval(timer); st.stage = "done"; log("Done"); } } }, 100);
     }
-    if (p === "phone") {
-      if (!cfg) cfg = await (await realFetch("config.json")).json();
-      return ok({ connected: true, mode: cfg.demo_mode || "recovery", serial: "CERRO-DEMO-01", device: "cerro", model: "NX721J", slot: "a", unlocked: true, has_tools: true, ok_device: true });
-    }
-    if (p === "release") {
-      if (!cfg) cfg = await (await realFetch("config.json")).json();
-      return ok({ tag: cfg.version, name: cfg.title_en });
-    }
-    if (p === "state") return ok(state);
-    if (p === "start") { fakeRun(JSON.parse(init?.body || "{}")); return ok({ ok: true }); }
-    if (p === "reset") { clearInterval(timer); state = { stage: "idle", step: "", step_en: "", pct: 0, log: [], error: "" }; return ok({ ok: true }); }
-    return new Response('{"error":"not found"}', { status: 404 });
   };
 })();

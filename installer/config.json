@@ -2,7 +2,7 @@
   "repo": "aera-cerro-build",
   "kind": "recovery",
   "demo_mode": "fastboot",
-  "version": "R1.0-Beta",
+  "version": "R1.0-Beta-20261109",
   "title_ru": "AERA Recovery",
   "title_en": "AERA Recovery",
   "connect_ru": "Подключите телефон в Android (с отладкой по USB), в Recovery или в режиме Fastboot / Bootloader.",
@@ -29,5 +29,20 @@
       "desc_ru": "Сохраняет проверенный AERA-*.img в ~/cerro-install/downloads без прошивки.",
       "desc_en": "Saves the verified AERA-*.img into ~/cerro-install/downloads without flashing."
     }
-  ]
+  ],
+  "device": "cerro",
+  "device_name": "nubia Z60 Ultra",
+  "codenames": [
+    "cerro",
+    "nx721j",
+    "pineapple"
+  ],
+  "accent": [
+    "#16c8ff",
+    "#3b82f6",
+    "#5b6b8c"
+  ],
+  "file_re": "\\.img$",
+  "web_connect_ru": "Загрузите телефон в Fastboot. Записывает образ сама страница, программы ставить не нужно.",
+  "web_connect_en": "Boot the phone into Fastboot. The page itself writes the image, no programs needed."
 }

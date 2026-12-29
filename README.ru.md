@@ -4,13 +4,13 @@
 
 Неофициальная сборка современного кастомного Recovery AERA R1.0 Beta для nubia Z60 Ultra (NX721J / cerro): расшифровка Android, Wi-Fi 7, встроенный браузер, ADB Sideload, резервные копии и автоустановщик в браузере.
 
-**[Скачать релиз](../../releases/latest)** &nbsp;·&nbsp; **[Попробовать установщик в браузере](https://param0.github.io/aera-cerro-build/?lang=ru#install)** &nbsp;·&nbsp; [Страница проекта](https://param0.github.io/aera-cerro-build/?lang=ru) &nbsp;·&nbsp; [In English](README.md)
+**[Скачать релиз](../../releases/latest)** &nbsp;·&nbsp; **[Прошить прямо из браузера](https://param0.github.io/aera-cerro-build/flash/)** &nbsp;·&nbsp; **[Попробовать установщик в браузере](https://param0.github.io/aera-cerro-build/?lang=ru#install)** &nbsp;·&nbsp; [Страница проекта](https://param0.github.io/aera-cerro-build/?lang=ru) &nbsp;·&nbsp; [In English](README.md)
 
 ## Что работает
 
 <a href="https://param0.github.io/aera-cerro-build/?lang=ru#works"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/status-ru-dark.svg"><img src="assets/status-ru-light.svg" width="100%" alt="AERA Recovery для nubia Z60 Ultra"></picture></a>
 
-Синяя плитка работает, с рамкой — частично, серая — пока нет. На [странице проекта](https://param0.github.io/aera-cerro-build/?lang=ru#works) плитки можно нажимать, а ниже те же подробности списком:
+Яркая плитка работает, с рамкой — частично, серая — пока нет. На [странице проекта](https://param0.github.io/aera-cerro-build/?lang=ru#works) плитки можно нажимать, а ниже те же подробности списком:
 
 <details>
 <summary><b>Подробный список возможностей</b></summary>
@@ -28,6 +28,11 @@
 </details>
 
 ## Установка через браузер (Windows / Linux / macOS)
+
+Есть два способа, оба с проверкой контрольной суммы:
+
+- **[Из браузера](https://param0.github.io/aera-cerro-build/flash/)**: Chrome, Edge или Opera, программы ставить не нужно. Телефон переводится в Fastboot, образ пишется в оба слота.
+- **Автоустановщик на компьютере** ниже: сам скачивает релиз, `adb` и `fastboot`. Принимает и ваши файлы.
 
 Автоустановщик в браузере сам скачает образ AERA, проверит MD5, переведёт телефон в Fastboot, прошьёт recovery_a и recovery_b и сразу загрузит вас в AERA.
 

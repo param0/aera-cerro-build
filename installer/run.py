@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform browser & CLI auto-installer for nubia Z60 Ultra (cerro / NX721J).
+"""Cross-platform browser & CLI auto-installer (adb / fastboot).
 Zero external dependencies (Python 3.9+ stdlib only)."""
 from __future__ import annotations
 
@@ -19,16 +19,18 @@ import time
 import urllib.error
 import urllib.request
 import webbrowser
+import urllib.parse
 import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
-WORKDIR = Path.home() / "cerro-install"
+WORKDIR = Path.home() / ("xigua-install" if CFG.get("device") == "xigua" else "cerro-install")
 PT_DIR = WORKDIR / "platform-tools"
 DL_DIR = WORKDIR / "downloads" / CFG["repo"]
-UA = "nubia-z60u-installer/2.0"
+UA = "rom-web-installer/3.0"
+MIME = {".css": "text/css", ".js": "text/javascript", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml"}
 
 PT_URLS = {
     "Windows": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
@@ -184,7 +186,7 @@ def detect_phone() -> dict:
                     break
     if info["device"]:
         low = info["device"].lower()
-        info["ok_device"] = any(k in low for k in ("cerro", "nx721j", "kalama", "pineapple"))
+        info["ok_device"] = any(k in low for k in CFG["codenames"])
     return info
 
 
@@ -200,7 +202,7 @@ def fetch_latest_release() -> dict:
         "tag": data.get("tag_name", ""),
         "name": data.get("name", ""),
         "assets": [
-            {"name": a["name"], "size": a["size"], "url": a["browser_download_url"]}
+            {"name": a["name"], "size": a["size"], "url": a["browser_download_url"], "sha256": (a.get("digest") or "").replace("sha256:", "")}
             for a in data.get("assets", [])
         ],
     }
@@ -291,6 +293,66 @@ def parse_sums(text: str) -> dict[str, str]:
     return out
 
 
+def hash_range(path: Path, start: int, size: int) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        f.seek(start)
+        while size > 0:
+            b = f.read(min(size, 4 * 1024 * 1024))
+            if not b:
+                break
+            h.update(b)
+            size -= len(b)
+    return h.hexdigest()
+
+
+def check_local(path: Path) -> None:
+    """Compare a file chosen by the user with the latest release. A joined archive is checked part by part."""
+    try:
+        assets = fetch_latest_release()["assets"]
+    except Exception as e:
+        log(f"GitHub is unreachable, SHA-256 of {path.name} was not compared ({e})")
+        return
+    size = path.stat().st_size
+    parts = sorted((a for a in assets if re.search(CFG.get("part_re") or "$^", a["name"], re.I)), key=lambda a: a["name"])
+    same = next((a for a in assets if a["name"] == path.name), None)
+    if parts and sum(a["size"] for a in parts) == size:
+        todo, at = [], 0
+        for a in parts:
+            todo.append((a, at))
+            at += a["size"]
+    elif same:
+        todo = [(same, 0)]
+    else:
+        log(f"{path.name} is not from the latest release, nothing to compare its SHA-256 with")
+        return
+    for a, at in todo:
+        if not a.get("sha256"):
+            continue
+        set_progress(f"Проверяю SHA-256: {a['name']}…", f"Verifying SHA-256: {a['name']}…", 40)
+        if a["size"] != size and len(todo) == 1 or hash_range(path, at, a["size"]) != a["sha256"]:
+            raise RuntimeError(f"SHA-256 mismatch: {path.name} is damaged or not from the latest release.")
+        log(f"SHA-256 OK: {a['name']}")
+
+
+def check_ota(path: Path) -> None:
+    """The archive must be a sideload package for this very phone."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            meta = z.read("META-INF/com/android/metadata").decode("utf-8", "replace")
+    except (zipfile.BadZipFile, KeyError) as e:
+        raise RuntimeError(f"{path.name} is not a complete OTA package ({e}).")
+    m = re.search(r"^pre-device=(.+)$", meta, re.M)
+    if m and not any(k in m.group(1).lower() for k in CFG["codenames"]):
+        raise RuntimeError(f"This ROM is for a different phone: {m.group(1).strip()} (expected {CFG['device_name']}).")
+
+
+def check_image(path: Path) -> None:
+    with open(path, "rb") as f:
+        if f.read(8) != b"ANDROID!":
+            raise RuntimeError(f"{path.name} is not an Android image.")
+
+
 def wait_for_mode(adb: str, fb: str, want: tuple[str, ...], timeout: int = 90) -> dict:
     t0 = time.monotonic()
     while time.monotonic() - t0 < timeout:
@@ -327,6 +389,8 @@ def work_cerro(opts: dict) -> None:
         cmd += ["--size", str(int(opts["arch_gb"]))]
     if opts.get("local_path"):
         flag = "--uefi" if CFG["repo"] == "Nubia-Z60-Ultra-UEFI" else "--rootfs"
+        if not Path(opts["local_path"]).is_file():
+            raise RuntimeError(f"File not found: {opts['local_path']}")
         cmd += [flag, opts["local_path"]]
 
     set_progress("Запускаю установщик…", "Starting installer…", 10)
@@ -362,9 +426,18 @@ def work_rom(opts: dict) -> None:
     local_path = (opts.get("local_path") or "").strip()
     recovery_img: Path | None = None
 
-    if local_path and Path(local_path).is_file() and local_path.endswith(".zip"):
+    if local_path:
         ota_zip = Path(local_path)
+        if not ota_zip.is_file():
+            raise RuntimeError(f"File not found: {ota_zip}")
         log(f"Using local OTA archive: {ota_zip}")
+        check_local(ota_zip)
+        if mode == "recovery_and_rom":
+            recovery_img = Path(opts.get("recovery_path") or "")
+            if not recovery_img.is_file():
+                raise RuntimeError("recovery.img was not selected.")
+            check_local(recovery_img)
+            check_image(recovery_img)
     else:
         set_progress("Ищу последний релиз на GitHub…", "Checking latest GitHub release…", 8)
         rel = fetch_latest_release()
@@ -380,7 +453,7 @@ def work_rom(opts: dict) -> None:
                 sums = parse_sums(sp.read_text(encoding="utf-8", errors="ignore"))
                 break
 
-        parts = sorted(a for a in rel["assets"] if ".zip.part" in a["name"])
+        parts = sorted((a for a in rel["assets"] if ".zip.part" in a["name"]), key=lambda a: a["name"])
         single_zips = [a for a in rel["assets"] if a["name"].endswith(".zip")]
 
         if mode == "recovery_and_rom" and "recovery.img" in assets:
@@ -425,6 +498,7 @@ def work_rom(opts: dict) -> None:
         else:
             raise RuntimeError("No OTA zip or .part files found in the latest GitHub release.")
 
+    check_ota(ota_zip)
     if mode == "download_only":
         log(f"Saved and verified: {ota_zip}")
         set_progress(f"Архив готов и проверен: {ota_zip.name}", f"Archive ready & verified: {ota_zip.name}", 100)
@@ -434,13 +508,19 @@ def work_rom(opts: dict) -> None:
     if not ph["connected"]:
         raise RuntimeError("Phone is not connected. Connect via USB-C and try again.")
     if not ph["ok_device"]:
-        raise RuntimeError(f"Refusing to flash wrong device: {ph['device']} (expected cerro / NX721J).")
+        raise RuntimeError(f"Refusing to flash wrong device: {ph['device']} (expected {CFG['device_name']}).")
 
+    if mode == "recovery_and_rom" and not recovery_img:
+        raise RuntimeError("The release has no recovery.img.")
     if mode == "recovery_and_rom" and recovery_img:
         if ph["mode"] != "fastboot":
             set_progress("Перезагружаю телефон в Fastboot…", "Rebooting phone to Fastboot…", 70)
             run_cmd([adb, "-s", ph["serial"], "reboot", "bootloader"], timeout=15)
             ph = wait_for_mode(adb, fb, ("fastboot",), timeout=60)
+        if not ph["ok_device"]:
+            raise RuntimeError(f"Refusing to flash wrong device: {ph['device']} (expected {CFG['device_name']}).")
+        if ph["unlocked"] is False:
+            raise RuntimeError("The bootloader is locked. Unlock it first.")
         set_progress("Прошиваю Recovery из релиза…", "Flashing Recovery from release…", 74)
         for part in ("recovery_a", "recovery_b"):
             rc = stream_proc([fb, "-s", ph["serial"], "flash", part, str(recovery_img)])
@@ -481,9 +561,12 @@ def work_recovery(opts: dict) -> None:
     mode = opts.get("mode", "flash")
     local_path = (opts.get("local_path") or "").strip()
 
-    if local_path and Path(local_path).is_file():
+    if local_path:
         img = Path(local_path)
+        if not img.is_file():
+            raise RuntimeError(f"File not found: {img}")
         log(f"Using local recovery image: {img}")
+        check_local(img)
     else:
         set_progress("Ищу последний релиз AERA на GitHub…", "Checking latest AERA release on GitHub…", 10)
         rel = fetch_latest_release()
@@ -506,6 +589,7 @@ def work_recovery(opts: dict) -> None:
                 raise RuntimeError("MD5 mismatch for downloaded AERA image.")
             log(f"MD5 verified: {expected}")
 
+    check_image(img)
     if mode == "download_only":
         set_progress(f"Образ готов и проверен: {img.name}", f"Image ready & verified: {img.name}", 100)
         return
@@ -514,7 +598,7 @@ def work_recovery(opts: dict) -> None:
     if not ph["connected"]:
         raise RuntimeError("Phone is not connected. Connect via USB-C and try again.")
     if not ph["ok_device"]:
-        raise RuntimeError(f"Refusing to flash wrong device: {ph['device']} (expected cerro / NX721J).")
+        raise RuntimeError(f"Refusing to flash wrong device: {ph['device']} (expected {CFG['device_name']}).")
 
     if ph["mode"] in ("android", "recovery"):
         set_progress("Перевожу телефон в Fastboot…", "Rebooting phone to Fastboot…", 72)
@@ -584,8 +668,62 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _ours(self) -> bool:
+        """Only this page may drive the phone: other web sites are refused."""
+        port = self.server.server_address[1]
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") in hosts and (not origin or origin.split("://", 1)[-1] in hosts):
+            return True
+        self.close_connection = True
+        self._send(403, b'{"error":"forbidden"}')
+        return False
+
+    def do_PUT(self):
+        """A file chosen in the browser. Parts come one after another and are appended to one archive."""
+        if not self._ours():
+            return
+        url = urllib.parse.urlsplit(self.path)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        left = int(self.headers.get("Content-Length") or 0)
+        try:
+            if url.path != "/api/upload" or not left:
+                raise RuntimeError("Nothing to receive.")
+            if STATE["stage"] == "work":
+                raise RuntimeError("Installation is already running.")
+            name = re.sub(r"[^\w.+-]", "_", Path(q.get("name", "file").replace("\\", "/")).name)
+            if q.get("kind") != "recovery":
+                name = re.sub(r"\.part[-_]?\d+$", "", name)
+            folder = DL_DIR / "chosen"
+            folder.mkdir(parents=True, exist_ok=True)
+            dst = folder / name
+            if q.get("first") == "1" and dst.exists():
+                dst.unlink()
+            if shutil.disk_usage(folder).free < left + 200_000_000:
+                raise RuntimeError(f"Not enough free space in {folder}.")
+            with open(dst, "ab") as f:
+                while left:
+                    b = self.rfile.read(min(left, 1024 * 1024))
+                    if not b:
+                        raise RuntimeError("The transfer was interrupted.")
+                    f.write(b)
+                    left -= len(b)
+            self._send(200, json.dumps({"path": str(dst)}).encode("utf-8"))
+        except Exception as e:
+            self.close_connection = True
+            self._send(400, json.dumps({"error": str(e)}).encode("utf-8"))
+
     def do_GET(self):
+        if not self._ours():
+            return
         p = self.path.split("?", 1)[0]
+        if p.startswith("/ui/"):
+            f = HERE / "ui" / Path(p).name
+            if f.is_file() and f.suffix in MIME:
+                self._send(200, f.read_bytes(), MIME[f.suffix])
+            else:
+                self._send(404, b"")
+            return
         if p in ("/", "/index.html"):
             self._send(200, (HERE / "page.html").read_bytes(), "text/html; charset=utf-8")
         elif p == "/api/config":
@@ -606,6 +744,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(404, b'{"error":"not found"}')
 
     def do_POST(self):
+        if not self._ours():
+            return
         p = self.path.split("?", 1)[0]
         n = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(n) if n else b"{}"
@@ -634,7 +774,7 @@ def run_console(args: argparse.Namespace) -> int:
             print(f"  {i}. {m['title_en']} — {m['desc_en']}")
         pick = input("Select number [1]: ").strip() or "1"
         mode = modes[int(pick) - 1]["key"]
-    opts = {"mode": mode, "arch_gb": args.arch_gb, "local_path": args.file or "", "lang": args.lang}
+    opts = {"mode": mode, "arch_gb": args.arch_gb, "local_path": args.file or "", "recovery_path": args.recovery, "lang": args.lang}
     start_job(opts)
     assert WORKER is not None
     WORKER.join()
@@ -653,6 +793,7 @@ def main() -> int:
     ap.add_argument("--file", help="Optional local image/zip path instead of downloading")
     ap.add_argument("--lang", choices=("ru", "en"), default="ru")
     ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("--recovery", default="", help="recovery.img for the mode that also flashes Recovery")
     ap.add_argument("--no-browser", action="store_true")
     args = ap.parse_args()
     if args.console:

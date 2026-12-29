@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru" data-look="aurora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer</title>
+<link rel="icon" href="../ui/logo.png">
+<link rel="stylesheet" href="../ui/ui.css">
+<style>:root { --picture: url("../ui/picture.jpg"); }</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="shell">
+  <aside class="rail glass">
+    <div class="brand"><img src="../ui/logo.png" alt=""><div><b id="title"></b><span id="ver"></span></div></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="tools"><button type="button" class="lang" id="lang"></button><div class="looks" id="looks"></div></div>
+  </aside>
+  <div class="pane glass"><main id="app"></main><div class="foot" id="foot"></div></div>
+  <div class="side" aria-hidden="true"><div class="dev" id="dev"><img src="../ui/phone.webp" alt=""><div class="scr" id="scr"></div></div></div>
+</div>
+<script src="webusb.js"></script>
+<script src="../ui/ui.js"></script>
+</body>
+</html>

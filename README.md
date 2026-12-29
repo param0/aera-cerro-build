@@ -4,7 +4,7 @@
 
 Unofficial AERA Recovery R1.0 Beta for nubia Z60 Ultra (NX721J / cerro): Android data decryption, Wi-Fi 7, built-in browser, ADB Sideload, backups, and a one-click browser installer.
 
-**[Download release](../../releases/latest)** &nbsp;·&nbsp; **[Try the installer in your browser](https://param0.github.io/aera-cerro-build/?lang=en#install)** &nbsp;·&nbsp; [Project page](https://param0.github.io/aera-cerro-build/?lang=en) &nbsp;·&nbsp; [По-русски](README.ru.md)
+**[Download release](../../releases/latest)** &nbsp;·&nbsp; **[Flash right from the browser](https://param0.github.io/aera-cerro-build/flash/)** &nbsp;·&nbsp; **[Try the installer in your browser](https://param0.github.io/aera-cerro-build/?lang=en#install)** &nbsp;·&nbsp; [Project page](https://param0.github.io/aera-cerro-build/?lang=en) &nbsp;·&nbsp; [По-русски](README.ru.md)
 
 ## What works
 
@@ -28,6 +28,11 @@ A blue tile works, an outlined one works partly, a grey one is not supported yet
 </details>
 
 ## Browser-based auto-installer (Windows / Linux / macOS)
+
+There are two ways, both verify the checksum:
+
+- **[From the browser](https://param0.github.io/aera-cerro-build/flash/)**: Chrome, Edge or Opera, no programs to install. Put the phone into Fastboot, the image goes to both slots.
+- **The auto-installer on a computer** below: downloads the release, `adb` and `fastboot`. Your own files work too.
 
 The browser installer downloads AERA, checks MD5, reboots into Fastboot, flashes recovery_a & recovery_b, and boots straight into AERA.
 
