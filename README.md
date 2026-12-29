@@ -1,88 +1,95 @@
-# AERA Recovery build for Nubia Z60 Ultra (NX721J / cerro)
+<a href="https://param0.github.io/aera-cerro-build/?lang=en"><img src="assets/banner.jpg" width="100%" alt="AERA Recovery for nubia Z60 Ultra"></a>
 
-A reproducible build script that turns the upstream [AERA Recovery
-Project](https://github.com/AERA-Recovery) `aera-16.0` manifest plus
-[delvoryx's cerro recovery tree](https://github.com/delvoryx/android_device_nubia_cerro-recovery)
-into a working recovery for the Nubia Z60 Ultra — a device AERA does not
-officially support.
+# AERA Recovery for nubia Z60 Ultra
 
-Everything here is the glue: the manifest, the recovery and the device tree
-belong to their authors (see [Credits](#credits)). What this repository adds is
-the set of device-specific fixes needed to make that combination boot and work,
-each one documented inline with the reason it exists.
+Unofficial AERA Recovery R1.0 Beta for nubia Z60 Ultra (NX721J / cerro): Android data decryption, Wi-Fi 7, built-in browser, ADB Sideload, backups, and a one-click browser installer.
 
-## Usage
-
-```sh
-bash build-aera-cerro.sh              # full sync (~90 GB) + build
-NO_SYNC=1   bash build-aera-cerro.sh  # rebuild only
-SYNC_ONLY=1 bash build-aera-cerro.sh  # sources only
-UPDATE_DT=1 bash build-aera-cerro.sh  # refresh the device tree
-AERA_PIN=0  bash build-aera-cerro.sh  # track AERA HEAD instead of pinned revisions
-```
-
-The script runs the build inside a `distrobox` container named `rom` and holds a
-`systemd-inhibit` lock so the machine stays awake. Output lands in
-`out/target/product/cerro/` as `AERA-R1.0-Beta-Unofficial-cerro.img` and a
-flashable `.zip`.
-
-## Why a build script and not a device tree fork
-
-Nothing here patches AERA or the device tree in git. The script clones both
-upstream, applies its fixes on top, and documents each one, so updating means
-re-running it rather than rebasing a fork. AERA moves fast — over 100 commits
-landed in `bootable/recovery` in three weeks — so the script also pins the two
-AERA repositories to known revisions by default.
-
-## The fixes, and why each is needed
-
-All of these were diagnosed on the device itself (kernel ring buffer pulled over
-EDL, logs over ADB), not guessed:
-
-| # | Fix | Symptom without it |
-|---|-----|--------------------|
-| 1 | Release `ap2a` → `bp2a` | tree targets Android 14 |
-| 2 | Unquote `TARGET_RECOVERY_PIXEL_FORMAT` | quoted value leaks into `soong.*.extra.variables`, `merge_json` fails at ~90% |
-| 3 | Drop the A14 prebuilt `libc++.so` | it shadows the A16 one and lacks `std::basic_stringstream`/`std::__fs::filesystem` symbols `init` needs → `CANNOT LINK EXECUTABLE "/system/bin/init"` → `Kernel panic: Attempted to kill init` → ZTE memory dump mode |
-| 4 | Drop the A14 vendor `libbinder`/`libbinder_ndk` | A16 HAL NDK libs need an API-36 symbol the A14 pair lacks → keymint, gatekeeper, boot and health HALs die → recovery hangs waiting for keystore2 |
-| 5 | `AERA_BUILD_TYPE := Beta` | `Stable` enables `OF_ADVANCED_SECURITY`, which disables ADB and MTP by design |
-| 6 | `AERA_UI_ADAPTIVE_RESOLUTION` + `AERA_SCREEN_H := 2400` | UI metrics are hardcoded for a 1440x3168 panel; on 1116x2480 the layout is skewed and swipes crash the UI |
-| 7 | Default `sys.usb.config=adb` | nothing sets it in normal recovery, so adbd never starts and the phone is invisible on USB (ADB works only in sideload) |
-| 8 | Wi-Fi bring-up script | `rfkill` lives in `system_dlkm` where AERA's loader does not look; the driver needs `WCNSS_qcom_cfg.ini` from the vendor partition; `modules.dep` uses absolute paths so the dlkm partitions must be mounted canonically |
-| 9 | `AERA_USE_BUSYBOX_BINARY=1` | the plugin catalog is fetched with `busybox wget`, and the build otherwise deletes busybox from the ramdisk |
-| 10 | cgroup2 at `/dev/cg2_bpf` + `msm_kgsl` | the browser jail creates its cgroups there and bind-mounts `/dev/kgsl-3d0`; without them: `Browsing unavailable` |
-
-Space is tight: the recovery partition is exactly 100 MB, and the WPE WebKit
-engine is 41 MB. To fit it the script disables the offline root providers and
-enables UPX compression of `/sbin` and `/system/bin`, leaving ~2.4 MB of
-headroom.
+**[Download release](../../releases/latest)** &nbsp;·&nbsp; **[Try the installer in your browser](https://param0.github.io/aera-cerro-build/?lang=en#install)** &nbsp;·&nbsp; [Project page](https://param0.github.io/aera-cerro-build/?lang=en) &nbsp;·&nbsp; [По-русски](README.ru.md)
 
 ## What works
 
-Boot, `/data` decryption, mounting, reboot from the menu, ADB, a UI matched to
-the panel, 33 languages (Russian default, Chinese with MiSans), Wi-Fi scanning
-and connecting, the plugin catalog, and the browser.
+<a href="https://param0.github.io/aera-cerro-build/?lang=en#works"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/status-en-dark.svg"><img src="assets/status-en-light.svg" width="100%" alt="AERA Recovery for nubia Z60 Ultra"></picture></a>
 
-## What does not
+A blue tile works, an outlined one works partly, a grey one is not supported yet. On the [project page](https://param0.github.io/aera-cerro-build/?lang=en#works) the tiles are clickable; the same details are listed below:
 
-Mobile data over SIM. Generic AERA ships only the client side
-(`/dev/socket/aera-cellular`); the provider daemon comes from the device tree
-and the existing implementation targets OnePlus hardware (`oplusreserve1`,
-`/dev/mdmfeature`, `/proc/oplusVersion`). A nubia port is a separate project.
+<details>
+<summary><b>Detailed feature list</b></summary>
+<br>
 
-## Helper scripts
+- **Decryption**. Decrypts Android FBE user storage right inside Recovery.
+- **ADB Sideload**. OTA zip sideloading, MTP storage access and full ADB shell.
+- **Recovery Wi-Fi**. Working Wi-Fi bring-up script (rfkill + vendor config) and plugin catalog.
+- **Built-in Browser**. WPE WebKit browser works out of the box with cgroup2 and kgsl GPU access.
+- **Display & Touch**. Sharp full-screen UI with fixed pixel format and responsive touch.
+- **Multiboot ready**. Recommended Recovery for the Windows 11, Arch Linux ARM and UEFI installers.
+- **Terminal**. Full root terminal with BusyBox and UFS partition tools.
+- **10 fixes**. All 10 hardware-verified fixes documented and applied cleanly in one script.
 
-- `scripts/aera-wifi-diag.sh` — one-shot Wi-Fi diagnostics over ADB
-- `scripts/catch-aera-crash.sh` — streams logs before reproducing a UI crash,
-  because the crash takes adbd down with it
-- `docs/edl-recovery.ru.txt` — EDL rescue notes (dump mode is not EDL)
+</details>
 
-## Credits
+## Browser-based auto-installer (Windows / Linux / macOS)
 
-- Device tree — [delvoryx](https://github.com/delvoryx/android_device_nubia_cerro-recovery)
-- Recovery — [AERA Recovery Project](https://github.com/AERA-Recovery), a fork of
-  OrangeFox, itself based on TWRP
-- Platform — AOSP, LineageOS
+The browser installer downloads AERA, checks MD5, reboots into Fastboot, flashes recovery_a & recovery_b, and boots straight into AERA.
 
-This repository contains no binaries, blobs or firmware: only the script and
-documentation.
+1. Download the [repository archive](https://github.com/param0/aera-cerro-build/archive/refs/heads/master.zip) and unpack all of it.
+2. Run `install.cmd` on Windows (downloads Python and `adb`/`fastboot` automatically if missing), `./install.sh` on Linux, or `install.command` on macOS.
+3. A step-by-step wizard opens in your browser: it detects the phone, downloads and verifies the latest GitHub release automatically, and runs the installation safely.
+
+1. **Connect the phone.** The bootloader must be unlocked. Android (USB debugging), Recovery or Fastboot all work.
+2. **Run the auto-installer.** Unpack the archive and run <code>install.cmd</code> (Windows), <code>./install.sh</code> (Linux) or <code>install.command</code> (macOS).
+3. **Flash or boot once.** Choose permanent flash (<code>recovery_a</code> + <code>recovery_b</code>) or temporary <code>fastboot boot</code>.
+
+<details>
+<summary><b>Command-line mode (without a browser)</b></summary>
+<br>
+
+```sh
+./install.sh --console
+```
+
+Run `./install.sh --help` for all options.
+
+</details>
+
+<details>
+<summary><b>Build from source (10 hardware fixes)</b></summary>
+<br>
+
+```bash
+bash build-aera-cerro.sh              # full sync (~90 GB) + build
+NO_SYNC=1   bash build-aera-cerro.sh  # rebuild only
+```
+
+`build-aera-cerro.sh` applies and documents 10 device-tested fixes (bp2a release target, pixel format, USB/ADB, WCN7850 Wi-Fi, BusyBox, cgroup2 + kgsl for WPE browser, and UPX compression to fit inside the 100 MB recovery partition).
+
+</details>
+
+## Questions
+
+<details>
+<summary><b>Does flashing AERA Recovery erase my data?</b></summary>
+<br>
+
+No. Only recovery_a and recovery_b are written; your OS and files stay untouched.
+
+</details>
+
+<details>
+<summary><b>Why use AERA Recovery?</b></summary>
+<br>
+
+AERA offers modern Android decryption, Wi-Fi and full Recovery ADB, making it the ideal base for installing Windows 11, Arch Linux ARM and custom ROMs.
+
+</details>
+
+<details>
+<summary><b>How do I build AERA from source?</b></summary>
+<br>
+
+Run <code>bash build-aera-cerro.sh</code> (needs ~90 GB, builds both .img and flashable .zip with all 10 documented fixes).
+
+</details>
+
+---
+
+Other nubia Z60 Ultra (`cerro`) projects: [Windows 11](https://github.com/param0/Nubia-Z60-Ultra-Windows) · [Arch Linux ARM](https://github.com/param0/Nubia-Z60-Ultra-ArchLinuxARM) · [UEFI Boot Menu](https://github.com/param0/Nubia-Z60-Ultra-UEFI) · [Infinity X 17](https://github.com/param0/infinity-x-cerro) · [uwuAOSP 17](https://github.com/param0/uwuaosp-cerro)

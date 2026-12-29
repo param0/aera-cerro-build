@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nubia Z60 Ultra · Installer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f3f3f3; --card:#fff; --card2:#f8f8f8; --line:#e2e2e2; --line2:#c8c8c8; --text:#1b1b1b; --soft:#5d5d5d;
+  --accent:#005fb8; --accent2:#1a6fc0; --on:#fff; --tint:#eaf3fb; --bad:#c42b1c; --badbg:#fdeceb; --ok:#0f7b0f; --okbg:#e7f6e7;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page:#1c1c1c; --card:#272727; --card2:#2f2f2f; --line:#383838; --line2:#545454; --text:#fff; --soft:#bcbcbc;
+  --accent:#4cc2ff; --accent2:#44b0e8; --on:#00131f; --tint:#1a3342; --bad:#ff99a4; --badbg:#3c1f22; --ok:#6ccb5f; --okbg:#1e3520;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:15.5px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+aside{background:var(--card);border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:18px}
+aside .brand b{display:block;font-size:17px} aside .brand span{font-size:13px;color:var(--soft)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+ol.steps li{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;font-size:14.5px;color:var(--soft)}
+ol.steps li i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font:600 12px/1 system-ui;flex:none}
+ol.steps li.now{background:var(--tint);color:var(--text);font-weight:600} ol.steps li.now i{background:var(--accent);border-color:var(--accent);color:var(--on)}
+ol.steps li.done{color:var(--text)} ol.steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+aside .ctrls{margin-top:auto;display:flex;gap:8px}
+aside .ctrls button{flex:1;border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:6px;padding:7px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+main{padding:32px clamp(20px,5vw,56px) 96px;max-width:780px;width:100%}
+h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,30px);font-weight:600;line-height:1.2}
+p.soft{margin:0 0 22px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.pick{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:10px;cursor:pointer;color:var(--text);font:inherit;transition:border-color .12s}
+.pick:hover{border-color:var(--line2)} .pick.on{border-color:var(--accent);background:var(--tint)}
+.pick .rad{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);margin-top:3px;flex:none;position:relative}
+.pick.on .rad{border-color:var(--accent)} .pick.on .rad::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.pick b{display:block;font-weight:600} .pick small{display:block;color:var(--soft);margin-top:3px;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--card2);border:1px solid var(--line2)}
+.badge.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.badge.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.note{border-radius:8px;padding:14px 16px;margin:14px 0;font-size:14.5px;border:1px solid var(--line2);background:var(--card2)}
+.note.warn{background:var(--badbg);border-color:var(--bad);color:var(--text)}
+.note.ok{background:var(--okbg);border-color:var(--ok);color:var(--text)}
+.bar-wrap{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:16px 0 8px}
+.bar-fill{height:100%;background:var(--accent);width:0;transition:width .25s}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:12px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+.disk-bar{display:flex;height:38px;border-radius:8px;overflow:hidden;border:1px solid var(--line2);margin:14px 0 8px;font-size:13px;font-weight:600;color:#fff}
+.disk-bar .a{background:#107c10;display:grid;place-items:center} .disk-bar .b{background:#0067c0;display:grid;place-items:center}
+input[type=text]{width:100%;padding:10px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit}
+label.chk{display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:14px;font-weight:500}
+label.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+pre.log{background:#111418;color:#d6e2ee;border-radius:8px;padding:14px;font:12.5px/1.45 ui-monospace,Consolas,monospace;max-height:260px;overflow:auto;white-space:pre-wrap;margin:14px 0 0}
+footer{position:fixed;left:250px;right:0;bottom:0;background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:14px clamp(20px,5vw,56px);display:flex;gap:10px;align-items:center}
+footer .sp{flex:1}
+button.btn{min-height:40px;padding:8px 20px;border-radius:6px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit;font-weight:500;cursor:pointer}
+button.btn:hover:enabled{background:var(--card2)} button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600} button.btn.pri:hover:enabled{background:var(--accent2)}
+@media(max-width:760px){body{grid-template-columns:1fr} aside{border-right:0;border-bottom:1px solid var(--line);padding:16px} ol.steps{flex-direction:row;overflow:auto} footer{left:0}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b id="b-title">nubia Z60 Ultra</b><span id="b-sub">Installer</span></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="ctrls">
+    <button type="button" id="btn-lang">English</button>
+    <button type="button" id="btn-theme">☀ / ☾</button>
+  </div>
+</aside>
+<main id="app"></main>
+<footer id="foot"></footer>
+<script>
+"use strict";
+const R = document.documentElement;
+const qs = new URLSearchParams(location.search);
+let LANG = (qs.get("lang") || localStorage.getItem("lang") || navigator.language || "ru").toLowerCase().startsWith("ru") ? "ru" : "en";
+let THEME = qs.get("theme") || localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const applyPrefs = () => { R.lang = LANG; R.dataset.theme = THEME; document.getElementById("btn-lang").textContent = LANG === "ru" ? "English" : "Русский"; };
+applyPrefs();
+const T = (ru, en) => LANG === "ru" ? ru : en;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]);
+
+let CFG = null, REL = null, PHONE = null, ST = { stage:"idle", pct:0, log:[], step:"", step_en:"", error:"" };
+let step = "connect", mode = "", archGb = 64, localPath = "", sure = false, pollTimer = 0;
+
+const STEPS = () => [
+  ["connect", T("Подключение", "Connect")],
+  ["mode", T("Что сделать", "What to do")],
+  ["review", T("Проверка", "Review")],
+  ["work", T("Установка", "Install")],
+];
+
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body ? { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) } : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+function curMode() { return (CFG?.modes || []).find(m => m.key === mode) || CFG?.modes?.[0]; }
+
+function drawSidebar() {
+  document.getElementById("b-title").textContent = CFG ? T(CFG.title_ru, CFG.title_en) : "nubia Z60 Ultra";
+  document.getElementById("b-sub").textContent = CFG ? `${CFG.version} · cerro` : "";
+  const list = STEPS();
+  const idx = list.findIndex(x => x[0] === step);
+  document.getElementById("steps").innerHTML = list.map(([k, label], i) => {
+    const cls = i < idx || (step === "work" && ST.stage === "done") ? "done" : i === idx ? "now" : "";
+    return `<li class="${cls}"><i>${cls === "done" ? "✓" : i + 1}</i><span>${esc(label)}</span></li>`;
+  }).join("");
+}
+
+function draw() {
+  drawSidebar();
+  const app = document.getElementById("app");
+  const foot = document.getElementById("foot");
+  if (!CFG) { app.innerHTML = `<p class="soft">${T("Загрузка…", "Loading…")}</p>`; foot.innerHTML = ""; return; }
+
+  if (step === "connect") {
+    const p = PHONE;
+    const badge = !p ? `<span class="badge">${T("Ищу телефон…", "Looking for phone…")}</span>`
+      : !p.connected ? `<span class="badge">${T("Телефон не обнаружен", "No phone detected")}</span>`
+      : !p.ok_device ? `<span class="badge bad">${T("Другая модель: ", "Wrong device: ")}${esc(p.device)}</span>`
+      : `<span class="badge ok">${T("Подключён: ", "Connected: ")}${esc(p.device || "cerro")} · ${esc(p.mode)}</span>`;
+    const needModes = T(CFG.connect_ru, CFG.connect_en);
+    const relLine = REL ? `${esc(REL.tag || CFG.version)} · ${esc(REL.name || T(CFG.title_ru, CFG.title_en))}` : T("Проверка релиза…", "Checking release…");
+    app.innerHTML = `
+      <h1>${T("Подключите nubia Z60 Ultra", "Connect your nubia Z60 Ultra")}</h1>
+      <p class="soft">${esc(needModes)}</p>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          ${badge}
+          <button type="button" class="btn" id="recheck">${T("Проверить снова", "Check again")}</button>
+        </div>
+        ${p?.connected && p.serial ? `<p style="margin:12px 0 0;font-size:14px;color:var(--soft)">${T("Серийный: ", "Serial: ")}<code>${esc(p.serial)}</code>${p.slot ? ` · Slot ${esc(p.slot.toUpperCase())}` : ""}${p.unlocked === true ? ` · ${T("Загрузчик разблокирован", "Bootloader unlocked")}` : p.unlocked === false ? ` · <b style="color:var(--bad)">${T("Загрузчик заблокирован!", "Bootloader locked!")}</b>` : ""}</p>` : ""}
+        ${p?.mode === "unauthorized" ? `<div class="note warn">${T("Подтвердите запрос отладки по USB на экране телефона.", "Accept the USB debugging prompt on the phone screen.")}</div>` : ""}
+      </div>
+      <div class="card">
+        <b>${T("Последний релиз на GitHub", "Latest GitHub release")}</b>
+        <p style="margin:6px 0 0;color:var(--soft);font-size:14px">${relLine}</p>
+        <p style="margin:6px 0 0;color:var(--soft);font-size:13.5px">${T("adb, fastboot и файлы релиза скачаются и проверятся автоматически.", "adb, fastboot and release files are downloaded and verified automatically.")}</p>
+      </div>`;
+    document.getElementById("recheck").onclick = refreshPhone;
+    const canGo = p?.connected && p.ok_device && p.mode !== "unauthorized";
+    foot.innerHTML = `<button type="button" class="btn" id="skip-dl">${T("Только скачать и проверить", "Download & verify only")}</button><span class="sp"></span><button type="button" class="btn pri" id="go-next" ${canGo ? "" : "disabled"}>${T("Далее", "Next")}</button>`;
+    const dlMode = CFG.modes.find(m => m.key === "download_only");
+    document.getElementById("skip-dl").style.display = dlMode ? "" : "none";
+    document.getElementById("skip-dl").onclick = () => { mode = "download_only"; step = "review"; sure = false; draw(); };
+    document.getElementById("go-next").onclick = () => { step = "mode"; draw(); };
+    return;
+  }
+
+  if (step === "mode") {
+    const m = curMode();
+    const totalGb = 230;
+    const showSlider = m?.slider;
+    app.innerHTML = `
+      <h1>${T("Выберите действие", "Choose what to do")}</h1>
+      <p class="soft">${T("До нажатия «Начать» на телефоне ничего не меняется.", "Nothing on the phone changes until you click Start.")}</p>
+      ${CFG.modes.map(x => `
+        <button type="button" class="pick ${x.key === m.key ? "on" : ""}" data-m="${esc(x.key)}">
+          <span class="rad"></span>
+          <div><b>${esc(T(x.title_ru, x.title_en))}</b><small>${esc(T(x.desc_ru, x.desc_en))}</small></div>
+        </button>`).join("")}
+      ${showSlider ? `<div class="card">
+        <b>${T("Размер раздела Arch Linux ARM", "Arch Linux ARM partition size")}</b>
+        <div class="disk-bar"><div class="a" style="width:${Math.round((totalGb - archGb) / totalGb * 100)}%">Android ${totalGb - archGb} ${T("ГБ", "GB")}</div><div class="b" style="width:${Math.round(archGb / totalGb * 100)}%">Arch ${archGb} ${T("ГБ", "GB")}</div></div>
+        <div class="slider-row"><span>24 ${T("ГБ", "GB")}</span><input type="range" id="gb" min="24" max="180" step="4" value="${archGb}"><span>180 ${T("ГБ", "GB")}</span></div>
+      </div>` : ""}
+      <div class="card">
+        <b>${T("Свой файл (необязательно)", "Local file (optional)")}</b>
+        <p style="margin:4px 0 10px;color:var(--soft);font-size:13.5px">${T("Оставьте пустым — установщик сам скачает последний релиз с GitHub.", "Leave blank to automatically download the latest release from GitHub.")}</p>
+        <input type="text" id="local" value="${esc(localPath)}" placeholder="${T("Путь к .zip или .img на этом компьютере", "Path to local .zip or .img on this computer")}">
+      </div>`;
+    [...app.querySelectorAll("[data-m]")].forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+    const gb = document.getElementById("gb");
+    if (gb) gb.oninput = () => { archGb = Number(gb.value); draw(); };
+    document.getElementById("local").oninput = e => { localPath = e.target.value; };
+    foot.innerHTML = `<button type="button" class="btn" id="back">${T("Назад", "Back")}</button><span class="sp"></span><button type="button" class="btn pri" id="next">${T("Далее", "Next")}</button>`;
+    document.getElementById("back").onclick = () => { step = "connect"; draw(); };
+    document.getElementById("next").onclick = () => { step = "review"; sure = false; draw(); };
+    return;
+  }
+
+  if (step === "review") {
+    const m = curMode();
+    const warns = m.erases_ru || "";
+    app.innerHTML = `
+      <h1>${T("Проверьте перед стартом", "Review before starting")}</h1>
+      <p class="soft">${T("Убедитесь, что выбрано нужное действие.", "Make sure everything looks right.")}</p>
+      <div class="card">
+        <p style="margin:0"><b>${T("Действие: ", "Action: ")}</b>${esc(T(m.title_ru, m.title_en))}</p>
+        ${m.slider ? `<p style="margin:8px 0 0"><b>${T("Раздел Arch: ", "Arch partition: ")}</b>${archGb} ${T("ГБ", "GB")}</p>` : ""}
+        <p style="margin:8px 0 0"><b>${T("Источник: ", "Source: ")}</b>${localPath ? esc(localPath) : T("Автозагрузка с GitHub + проверка контрольной суммы", "Auto-download from GitHub + checksum verification")}</p>
+      </div>
+      ${warns ? `<div class="note warn"><b>${T("Внимание:", "Warning:")}</b> ${esc(T(m.erases_ru, m.erases_en))}</div>
+      <label class="chk"><input type="checkbox" id="sure" ${sure ? "checked" : ""}><span>${T("Понимаю, можно продолжать", "I understand, continue")}</span></label>`
+      : `<div class="note ok">${T("Пользовательские данные на телефоне не стираются.", "User data on the phone will not be erased.")}</div>`}`;
+    const cb = document.getElementById("sure");
+    if (cb) cb.onchange = () => { sure = cb.checked; draw(); };
+    const ready = !warns || sure;
+    foot.innerHTML = `<button type="button" class="btn" id="back">${T("Назад", "Back")}</button><span class="sp"></span><button type="button" class="btn pri" id="go" ${ready ? "" : "disabled"}>${T("Начать", "Start")}</button>`;
+    document.getElementById("back").onclick = () => { step = "mode"; draw(); };
+    document.getElementById("go").onclick = begin;
+    return;
+  }
+
+  // work / done / failed
+  const done = ST.stage === "done", fail = ST.stage === "failed";
+  app.innerHTML = `
+    <h1>${done ? T("Готово!", "Done!") : fail ? T("Остановилось с ошибкой", "Stopped with an error") : T("Идёт установка…", "Installing…")}</h1>
+    <p class="soft">${esc(T(ST.step, ST.step_en) || (done ? T("Все шаги выполнены.", "All steps completed.") : T("Не отключайте кабель.", "Keep the USB cable connected.")))}</p>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${ST.pct}%"></div></div>
+    <div style="font-size:13.5px;color:var(--soft)">${ST.pct}%</div>
+    ${fail ? `<div class="note warn">${esc(ST.error)}</div>` : ""}
+    ${done ? `<div class="note ok">${esc(T(ST.step, ST.step_en))}</div>` : ""}
+    <pre class="log" id="log">${esc((ST.log || []).join("\n"))}</pre>`;
+  const lg = document.getElementById("log");
+  lg.scrollTop = lg.scrollHeight;
+  foot.innerHTML = (done || fail)
+    ? `<button type="button" class="btn" id="again">${T("В начало", "Start over")}</button><span class="sp"></span>`
+    : `<span class="soft" style="font-size:14px">${T("Журнал обновляется автоматически…", "Log updates live…")}</span>`;
+  if (done || fail) document.getElementById("again").onclick = async () => { await api("reset", {}); step = "connect"; draw(); refreshPhone(); };
+}
+
+async function begin() {
+  try {
+    await api("start", { mode: curMode().key, arch_gb: archGb, local_path: localPath, lang: LANG });
+    step = "work";
+    pollState();
+  } catch (e) {
+    ST.stage = "failed"; ST.error = e.message; step = "work"; draw();
+  }
+}
+
+async function pollState() {
+  clearTimeout(pollTimer);
+  try { ST = await api("state"); } catch { }
+  draw();
+  if (ST.stage === "work") pollTimer = setTimeout(pollState, 600);
+}
+
+async function refreshPhone() {
+  let next;
+  try { next = await api("phone"); } catch { next = { connected:false, mode:"none", ok_device:true }; }
+  if (JSON.stringify(next) !== JSON.stringify(PHONE)) {
+    PHONE = next;
+    if (step === "connect") draw();
+  }
+}
+
+document.getElementById("btn-lang").onclick = () => { LANG = LANG === "ru" ? "en" : "ru"; localStorage.setItem("lang", LANG); applyPrefs(); draw(); try { parent.postMessage({ lang: LANG }, "*"); } catch {} };
+document.getElementById("btn-theme").onclick = () => { THEME = THEME === "dark" ? "light" : "dark"; localStorage.setItem("theme", THEME); applyPrefs(); };
+addEventListener("message", e => { if (e.data?.lang) { LANG = e.data.lang; applyPrefs(); draw(); } if (e.data?.theme) { THEME = e.data.theme; applyPrefs(); } });
+
+(async () => {
+  CFG = await api("config");
+  mode = CFG.modes[0].key;
+  draw();
+  refreshPhone();
+  api("release").then(r => { REL = r; if (step === "connect") draw(); }).catch(() => {});
+  setInterval(() => { if (step === "connect") refreshPhone(); }, 3500);
+})();
+</script>
+</body>
+</html>

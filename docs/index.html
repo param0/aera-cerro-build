@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERA Recovery · nubia Z60 Ultra</title>
+<meta name="description" content="Reproducible AERA Recovery R1.0 Beta build and one-click browser installer for nubia Z60 Ultra (cerro / NX721J).">
+<meta property="og:title" content="AERA Recovery on nubia Z60 Ultra">
+<meta property="og:image" content="https://param0.github.io/aera-cerro-build/img/banner.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23059669'/%3E%3Cpath d='M8 17l4-10 4 10M9.5 14h5' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+<style>:root:not([data-lang=ru]) [lang=ru]:not(html), :root[data-lang=ru] [lang=en]:not(html) { display: none; }</style>
+<script>
+(() => { const r = document.documentElement, get = k => { try { return localStorage.getItem(k); } catch { return null; } }, q = new URLSearchParams(location.search).get("lang");
+  r.dataset.lang = r.lang = (q || get("lang") || navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en"; r.dataset.theme = get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+</script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <b>nubia Z60 Ultra</b>
+  <nav>
+    <a href="#works"><span lang="ru">Что работает</span><span lang="en">What works</span></a>
+    <a href="#install"><span lang="ru">Установка</span><span lang="en">Installation</span></a>
+    <a href="#faq"><span lang="ru">Вопросы</span><span lang="en">Questions</span></a>
+  </nav>
+  <button type="button" id="lang"><span lang="ru">English</span><span lang="en">Русский</span></button>
+  <button type="button" id="theme" aria-label="Theme"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg></button>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <h1><span lang="ru">AERA Recovery для nubia Z60 Ultra</span><span lang="en">AERA Recovery for nubia Z60 Ultra</span></h1>
+  <p class="lead soft" lang="ru">Неофициальная сборка современного кастомного Recovery AERA R1.0 Beta для nubia Z60 Ultra (NX721J / cerro): расшифровка Android, Wi-Fi 7, встроенный браузер, ADB Sideload, резервные копии и автоустановщик в браузере.</p><p class="lead soft" lang="en">Unofficial AERA Recovery R1.0 Beta for nubia Z60 Ultra (NX721J / cerro): Android data decryption, Wi-Fi 7, built-in browser, ADB Sideload, backups, and a one-click browser installer.</p>
+  <div class="acts">
+    <a class="btn main" href="https://github.com/param0/aera-cerro-build/releases/latest"><span lang="ru">Скачать релиз</span><span lang="en">Download release</span></a>
+    <a class="btn" href="#install"><span lang="ru">Попробовать установщик</span><span lang="en">Try the installer</span></a>
+    <a class="btn" href="https://github.com/param0/aera-cerro-build">GitHub</a>
+  </div>
+  <img src="img/banner.jpg" width="2560" height="1440" alt="AERA Recovery on nubia Z60 Ultra">
+</div></header>
+
+<main class="wrap">
+<section id="works">
+  <h2><span lang="ru">Что работает</span><span lang="en">What works</span></h2>
+  <p class="soft" lang="ru">Синяя плитка работает, с рамкой — частично, серая — пока нет. Нажмите на любую, чтобы увидеть подробности.</p><p class="soft" lang="en">A lit tile works, an outlined one works partly, a grey one is missing. Click any tile for details.</p>
+  <div class="chips" role="group">
+    <button type="button" data-show="" aria-pressed="true"><span lang="ru">Всё</span><span lang="en">Everything</span></button><button type="button" data-show="on" aria-pressed="false"><span lang="ru">Работает</span><span lang="en">Works</span> · 8</button>
+  </div>
+  <div class="status"><div class="tiles">
+<button type="button" class="tile on" data-id="decrypt" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg><b><span lang="ru">Расшифровка</span><span lang="en">Decryption</span></b><span><span lang="ru">Android /data</span><span lang="en">Android /data</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">Расшифровка</span><span lang="en">Decryption</span></h3><p lang="ru">Расшифровывает пользовательский раздел Android (FBE) прямо в Recovery.</p><p lang="en">Decrypts Android FBE user storage right inside Recovery.</p></template></button>
+<button type="button" class="tile on" data-id="sideload" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 19h14"/></svg><b><span lang="ru">ADB Sideload</span><span lang="en">ADB Sideload</span></b><span><span lang="ru">USB + MTP</span><span lang="en">USB + MTP</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">ADB Sideload</span><span lang="en">ADB Sideload</span></h3><p lang="ru">Прошивка OTA-архивов, доступ к памяти по MTP и полноценный ADB shell.</p><p lang="en">OTA zip sideloading, MTP storage access and full ADB shell.</p></template></button>
+<button type="button" class="tile on" data-id="wifi" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.4 12.6a8 8 0 0 1 11.2 0M9.3 15.6a4 4 0 0 1 5.4 0M12 18.6h.01"/></svg><b><span lang="ru">Wi-Fi в Recovery</span><span lang="en">Recovery Wi-Fi</span></b><span><span lang="ru">WCN7850</span><span lang="en">WCN7850</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">Wi-Fi в Recovery</span><span lang="en">Recovery Wi-Fi</span></h3><p lang="ru">Поднятый драйвер Wi-Fi (rfkill + vendor cfg) и загрузка плагинов прямо с телефона.</p><p lang="en">Working Wi-Fi bring-up script (rfkill + vendor config) and plugin catalog.</p></template></button>
+<button type="button" class="tile on" data-id="web" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg><b><span lang="ru">Браузер WPE</span><span lang="en">Built-in Browser</span></b><span><span lang="ru">cgroup2 + kgsl</span><span lang="en">cgroup2 + kgsl</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">Браузер WPE</span><span lang="en">Built-in Browser</span></h3><p lang="ru">Встроенный браузер WebKit работает с настроенными cgroup2 и /dev/kgsl-3d0.</p><p lang="en">WPE WebKit browser works out of the box with cgroup2 and kgsl GPU access.</p></template></button>
+<button type="button" class="tile on" data-id="touch" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.6a1.6 1.6 0 0 1 3.2 0V11l4.6.9a2 2 0 0 1 1.6 2.3l-.6 3.4a3.4 3.4 0 0 1-3.3 2.9h-2.7a3.4 3.4 0 0 1-2.7-1.3L5.6 15a1.5 1.5 0 0 1 2.2-2L9 14z"/></svg><b><span lang="ru">Экран и сенсор</span><span lang="en">Display & Touch</span></b><span><span lang="ru">OLED 1116×2480</span><span lang="en">OLED 1116×2480</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">Экран и сенсор</span><span lang="en">Display & Touch</span></h3><p lang="ru">Чёткий интерфейс под экран Z60 Ultra с правильным форматом пикселей.</p><p lang="en">Sharp full-screen UI with fixed pixel format and responsive touch.</p></template></button>
+<button type="button" class="tile on" data-id="multiboot" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 4.5-9 4.5-9-4.5L12 4zM3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg><b><span lang="ru">База мультибута</span><span lang="en">Multiboot ready</span></b><span><span lang="ru">Windows + Arch</span><span lang="en">Windows + Arch</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">База мультибута</span><span lang="en">Multiboot ready</span></h3><p lang="ru">Рекомендуемое Recovery для автоустановщиков Windows 11, Arch Linux ARM и UEFI.</p><p lang="en">Recommended Recovery for the Windows 11, Arch Linux ARM and UEFI installers.</p></template></button>
+<button type="button" class="tile on" data-id="terminal" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM8 10l3 2.5L8 15M13 15h3"/></svg><b><span lang="ru">Терминал</span><span lang="en">Terminal</span></b><span><span lang="ru">BusyBox + root</span><span lang="en">BusyBox + root</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">Терминал</span><span lang="en">Terminal</span></h3><p lang="ru">Полноценная консоль с BusyBox и доступом к разделам UFS.</p><p lang="en">Full root terminal with BusyBox and UFS partition tools.</p></template></button>
+<button type="button" class="tile on" data-id="repro" data-state="on" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><b><span lang="ru">10 фиксов</span><span lang="en">10 fixes</span></b><span><span lang="ru">build-aera-cerro.sh</span><span lang="en">build-aera-cerro.sh</span></span><template><span class="tag on"><span lang="ru">Работает</span><span lang="en">Works</span></span><h3><span lang="ru">10 фиксов</span><span lang="en">10 fixes</span></h3><p lang="ru">Все 10 аппаратных правок задокументированы и применяются воспроизводимо в одном скрипте.</p><p lang="en">All 10 hardware-verified fixes documented and applied cleanly in one script.</p></template></button>
+  </div><aside class="about" id="about" aria-live="polite"><button type="button" aria-label="Close">×</button><div></div></aside></div>
+</section>
+
+<section id="install">
+  <h2><span lang="ru">Как поставить</span><span lang="en">How to install</span></h2>
+  <p class="soft" lang="ru">Автоустановщик в браузере сам скачает образ AERA, проверит MD5, переведёт телефон в Fastboot, прошьёт recovery_a и recovery_b и сразу загрузит вас в AERA.</p><p class="soft" lang="en">The browser installer downloads AERA, checks MD5, reboots into Fastboot, flashes recovery_a & recovery_b, and boots straight into AERA.</p>
+  <ol class="steps">
+<li><h3><span lang="ru">Подключите телефон</span><span lang="en">Connect the phone</span></h3><p lang="ru">Загрузчик должен быть разблокирован. Подойдёт Android с USB-отладкой, Recovery или Fastboot.</p><p lang="en">The bootloader must be unlocked. Android (USB debugging), Recovery or Fastboot all work.</p></li>
+<li><h3><span lang="ru">Запустите автоустановщик</span><span lang="en">Run the auto-installer</span></h3><p lang="ru">Распакуйте архив и откройте <code>install.cmd</code> (Windows), <code>./install.sh</code> (Linux) или <code>install.command</code> (macOS).</p><p lang="en">Unpack the archive and run <code>install.cmd</code> (Windows), <code>./install.sh</code> (Linux) or <code>install.command</code> (macOS).</p></li>
+<li><h3><span lang="ru">Прошейте или попробуйте</span><span lang="en">Flash or boot once</span></h3><p lang="ru">Выберите постоянную установку (<code>recovery_a</code> + <code>recovery_b</code>) или временный запуск <code>fastboot boot</code>.</p><p lang="en">Choose permanent flash (<code>recovery_a</code> + <code>recovery_b</code>) or temporary <code>fastboot boot</code>.</p></li>
+  </ol>
+  <h3 style="margin-top:44px"><span lang="ru">Попробуйте установщик прямо здесь</span><span lang="en">Try the installer right here</span></h3>
+  <p class="soft" lang="ru">Это настоящий мастер установки в браузере, но телефон за ним выдуманный: ничего не скачивается и не прошивается.</p><p class="soft" lang="en">This is the real browser installer wizard with a simulated phone behind it: nothing is downloaded or flashed.</p>
+  <div class="window" id="try" style="margin-top:18px">
+    <div class="cap"><span><span lang="ru">Автоустановщик</span><span lang="en">Auto-installer</span></span><a href="try/" target="_blank"><span lang="ru">Открыть отдельно</span><span lang="en">Open separately</span></a></div>
+    <div class="cover" style="min-height:360px"><img src="img/banner.jpg" alt="" style="opacity:.25"><button type="button" class="btn main"><span lang="ru">Запустить пробный установщик</span><span lang="en">Start the try-out</span></button></div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 style="margin-bottom:20px"><span lang="ru">Вопросы</span><span lang="en">Questions</span></h2>
+  <div class="faq">
+<details><summary><span lang="ru">Стираются ли данные при прошивке AERA Recovery?</span><span lang="en">Does flashing AERA Recovery erase my data?</span></summary><p lang="ru">Нет. Затрагиваются только разделы recovery_a и recovery_b — система и файлы остаются на месте.</p><p lang="en">No. Only recovery_a and recovery_b are written; your OS and files stay untouched.</p></details>
+<details><summary><span lang="ru">Зачем нужен именно AERA Recovery?</span><span lang="en">Why use AERA Recovery?</span></summary><p lang="ru">AERA — современное Recovery с расшифровкой Android, Wi-Fi и полным ADB в режиме Recovery, поэтому оно идеально подходит для установки Windows 11, Arch Linux ARM и кастомных прошивок.</p><p lang="en">AERA offers modern Android decryption, Wi-Fi and full Recovery ADB, making it the ideal base for installing Windows 11, Arch Linux ARM and custom ROMs.</p></details>
+<details><summary><span lang="ru">Как собрать AERA из исходников?</span><span lang="en">How do I build AERA from source?</span></summary><p lang="ru">Запустите <code>bash build-aera-cerro.sh</code> (нужно ~90 ГБ, скрипт собирает образ и прошиваемый .zip с 10 документированными фиксами).</p><p lang="en">Run <code>bash build-aera-cerro.sh</code> (needs ~90 GB, builds both .img and flashable .zip with all 10 documented fixes).</p></details>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><a href="https://github.com/param0/aera-cerro-build"><span lang="ru">Исходники</span><span lang="en">Sources</span></a><a href="https://param0.github.io/Nubia-Z60-Ultra-Windows/">Windows 11</a><a href="https://param0.github.io/Nubia-Z60-Ultra-ArchLinuxARM/">Arch Linux ARM</a><a href="https://param0.github.io/Nubia-Z60-Ultra-UEFI/">UEFI Boot Menu</a><a href="https://param0.github.io/infinity-x-cerro/">Infinity X 17</a><a href="https://param0.github.io/uwuaosp-cerro/">uwuAOSP 17</a><span><span lang="ru">Неофициальный проект сообщества для nubia Z60 Ultra (cerro).</span><span lang="en">Unofficial community project for nubia Z60 Ultra (cerro).</span></span></div></footer>
+<dialog class="view" id="view"><button type="button" aria-label="Close">×</button><img alt=""><p></p></dialog>
+<script src="site.js"></script>
+</body>
+</html>

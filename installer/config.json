@@ -1,0 +1,33 @@
+{
+  "repo": "aera-cerro-build",
+  "kind": "recovery",
+  "demo_mode": "fastboot",
+  "version": "R1.0-Beta",
+  "title_ru": "AERA Recovery",
+  "title_en": "AERA Recovery",
+  "connect_ru": "Подключите телефон в Android (с отладкой по USB), в Recovery или в режиме Fastboot / Bootloader.",
+  "connect_en": "Connect your phone in Android (USB debugging on), Recovery, or Fastboot / Bootloader mode.",
+  "modes": [
+    {
+      "key": "flash",
+      "title_ru": "Прошить AERA Recovery постоянно (оба слота)",
+      "title_en": "Flash AERA Recovery permanently (both slots)",
+      "desc_ru": "Записывает AERA в recovery_a и recovery_b и сразу перезагружает телефон в AERA. Пользовательские данные не трогает.",
+      "desc_en": "Flashes AERA to recovery_a and recovery_b and reboots straight into AERA. User data stays untouched."
+    },
+    {
+      "key": "boot",
+      "title_ru": "Загрузить AERA временно (на один раз)",
+      "title_en": "Boot AERA temporarily (one-time)",
+      "desc_ru": "Запускает образ через fastboot boot без перезаписи текущего Recovery.",
+      "desc_en": "Runs the image via fastboot boot without overwriting your current Recovery."
+    },
+    {
+      "key": "download_only",
+      "title_ru": "Только скачать и проверить MD5",
+      "title_en": "Download & verify MD5 only",
+      "desc_ru": "Сохраняет проверенный AERA-*.img в ~/cerro-install/downloads без прошивки.",
+      "desc_en": "Saves the verified AERA-*.img into ~/cerro-install/downloads without flashing."
+    }
+  ]
+}
